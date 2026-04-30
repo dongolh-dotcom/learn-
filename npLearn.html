@@ -1,1 +1,2152 @@
-files 
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>सिकाइ - Nepali Scan & Learn</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --crimson: #DC143C;
+    --crimson-dark: #8B0000;
+    --gold: #D4A017;
+    --gold-light: #F0D060;
+    --cream: #FFF8F0;
+    --cream-dark: #F5E6D0;
+    --dark: #1A0A0A;
+    --dark-card: #2A1515;
+    --text: #2D1810;
+    --text-light: #8A7060;
+    --nepali-green: #003893;
+    --nepali-blue: #003893;
+    --success: #2E7D32;
+    --border: rgba(220,20,60,0.15);
+    --glass: rgba(255,248,240,0.85);
+    --shadow: 0 8px 32px rgba(26,10,10,0.15);
+    --shadow-lg: 0 16px 48px rgba(26,10,10,0.25);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  body {
+    font-family: 'Space Grotesk', 'Noto Sans Devanagari', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+    min-height: 100dvh;
+    position: relative;
+  }
+
+  /* Background pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(220,20,60,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(212,160,23,0.06) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23DC143C' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .nepali { font-family: 'Noto Sans Devanagari', sans-serif; }
+
+  /* App container */
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .header {
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-logo .icon-wrap {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--crimson), var(--crimson-dark));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 16px;
+    box-shadow: 0 4px 12px rgba(220,20,60,0.3);
+  }
+
+  .header-logo h1 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--dark);
+  }
+
+  .header-logo h1 span { color: var(--crimson); }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .header-btn {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .header-btn:active { transform: scale(0.92); background: var(--cream-dark); }
+  .header-btn.active { background: var(--crimson); color: white; border-color: var(--crimson); }
+
+  /* Main content area */
+  .main-content {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 90px;
+    scroll-behavior: smooth;
+  }
+
+  /* Views */
+  .view { display: none; animation: fadeSlideIn 0.35s ease; }
+  .view.active { display: block; }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Scan View */
+  .scan-hero {
+    padding: 24px 20px 16px;
+    text-align: center;
+  }
+
+  .scan-hero h2 {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--dark);
+    margin-bottom: 8px;
+  }
+
+  .scan-hero p {
+    font-size: 14px;
+    color: var(--text-light);
+    line-height: 1.5;
+  }
+
+  /* Camera area */
+  .camera-area {
+    margin: 0 20px 20px;
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--dark);
+    aspect-ratio: 3/4;
+    max-height: 420px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .camera-area video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .camera-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: linear-gradient(160deg, #1A0A0A, #2A1515, #1A0A0A);
+    color: rgba(255,248,240,0.4);
+  }
+
+  .camera-placeholder i { font-size: 56px; opacity: 0.3; }
+  .camera-placeholder p { font-size: 14px; }
+
+  /* Scan overlay */
+  .scan-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .scan-frame {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 75%;
+    aspect-ratio: 1;
+  }
+
+  .scan-corner {
+    position: absolute;
+    width: 28px; height: 28px;
+    border-color: var(--gold);
+    border-style: solid;
+    border-width: 0;
+  }
+
+  .scan-corner.tl { top:0;left:0; border-top-width:3px; border-left-width:3px; border-radius:6px 0 0 0; }
+  .scan-corner.tr { top:0;right:0; border-top-width:3px; border-right-width:3px; border-radius:0 6px 0 0; }
+  .scan-corner.bl { bottom:0;left:0; border-bottom-width:3px; border-left-width:3px; border-radius:0 0 0 6px; }
+  .scan-corner.br { bottom:0;right:0; border-bottom-width:3px; border-right-width:3px; border-radius:0 0 6px 0; }
+
+  .scan-line {
+    position: absolute;
+    top: 0; left: 8%; right: 8%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--gold-light), var(--gold), transparent);
+    box-shadow: 0 0 20px rgba(212,160,23,0.5);
+    animation: scanMove 2.5s ease-in-out infinite;
+    border-radius: 2px;
+  }
+
+  @keyframes scanMove {
+    0%, 100% { top: 5%; opacity: 0.3; }
+    50% { top: 95%; opacity: 1; }
+  }
+
+  .scan-label {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--gold-light);
+    white-space: nowrap;
+  }
+
+  /* Camera controls */
+  .camera-controls {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.7));
+    z-index: 10;
+  }
+
+  .cam-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.15);
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+    transition: all 0.2s;
+  }
+
+  .cam-btn:active { transform: scale(0.9); }
+
+  .capture-btn {
+    width: 68px; height: 68px;
+    border-radius: 50%;
+    border: 4px solid white;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s;
+  }
+
+  .capture-btn::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: var(--crimson);
+    transition: all 0.15s;
+  }
+
+  .capture-btn:active { transform: scale(0.92); }
+  .capture-btn:active::after { background: var(--crimson-dark); }
+
+  /* Quick scan buttons */
+  .quick-actions {
+    display: flex;
+    gap: 10px;
+    padding: 0 20px 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .quick-actions::-webkit-scrollbar { display: none; }
+
+  .quick-chip {
+    flex-shrink: 0;
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--cream);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .quick-chip:active { transform: scale(0.96); background: var(--cream-dark); }
+  .quick-chip i { color: var(--crimson); font-size: 14px; }
+
+  /* Search bar */
+  .search-wrap {
+    padding: 0 20px 16px;
+  }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 0 16px;
+    height: 50px;
+    transition: all 0.2s;
+  }
+
+  .search-bar:focus-within {
+    border-color: var(--crimson);
+    box-shadow: 0 0 0 3px rgba(220,20,60,0.1);
+  }
+
+  .search-bar i { color: var(--text-light); font-size: 16px; }
+
+  .search-bar input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+  }
+
+  .search-bar input::placeholder { color: var(--text-light); }
+
+  /* Categories */
+  .section-title {
+    padding: 0 20px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .section-title h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--dark);
+  }
+
+  .section-title a {
+    font-size: 13px;
+    color: var(--crimson);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding: 0 20px 20px;
+  }
+
+  .cat-card {
+    padding: 18px 16px;
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    background: var(--cream);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cat-card::before {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    opacity: 0.08;
+  }
+
+  .cat-card:active { transform: scale(0.97); }
+
+  .cat-card .cat-icon {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+
+  .cat-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+  .cat-card p { font-size: 12px; color: var(--text-light); }
+
+  /* Recent items */
+  .recent-list {
+    padding: 0 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .recent-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: var(--cream);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .recent-item:active { transform: scale(0.98); background: var(--cream-dark); }
+
+  .recent-item .item-thumb {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .recent-item .item-info { flex: 1; min-width: 0; }
+  .recent-item .item-info h5 { font-size: 14px; font-weight: 700; }
+  .recent-item .item-info .nepali-name { font-size: 13px; color: var(--text-light); }
+  .recent-item .item-arrow { color: var(--text-light); font-size: 12px; }
+
+  /* Result View */
+  .result-view { padding: 20px; }
+
+  .result-back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-light);
+    cursor: pointer;
+    margin-bottom: 20px;
+    background: none;
+    border: none;
+    font-family: inherit;
+  }
+
+  .result-back:active { color: var(--text); }
+
+  .result-card {
+    background: white;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+
+  .result-card-header {
+    padding: 24px 20px 16px;
+    text-align: center;
+    position: relative;
+  }
+
+  .result-item-icon {
+    width: 72px; height: 72px;
+    border-radius: 20px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+  }
+
+  .result-en-name {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--dark);
+    letter-spacing: -0.5px;
+  }
+
+  .result-np-name {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--crimson);
+    margin-top: 4px;
+  }
+
+  .result-roman {
+    font-size: 14px;
+    color: var(--text-light);
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  .result-category-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 12px;
+  }
+
+  .result-card-body { padding: 0 20px 20px; }
+
+  /* Pronunciation */
+  .pronunciation-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, rgba(220,20,60,0.05), rgba(212,160,23,0.05));
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+
+  .play-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--crimson), var(--crimson-dark));
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(220,20,60,0.3);
+    transition: all 0.2s;
+  }
+
+  .play-btn:active { transform: scale(0.92); }
+
+  .pronunciation-box .pron-text { flex: 1; }
+  .pronunciation-box .pron-text small { font-size: 11px; color: var(--text-light); display: block; margin-bottom: 2px; }
+  .pronunciation-box .pron-text span { font-size: 16px; font-weight: 700; }
+
+  /* Example sentences */
+  .examples-section { margin-bottom: 16px; }
+
+  .examples-section h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .examples-section h4 i { color: var(--gold); font-size: 14px; }
+
+  .example-card {
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--cream);
+    margin-bottom: 10px;
+    transition: all 0.2s;
+  }
+
+  .example-card .ex-nepali {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 6px;
+    line-height: 1.6;
+  }
+
+  .example-card .ex-nepali .highlight {
+    color: var(--crimson);
+    font-weight: 700;
+  }
+
+  .example-card .ex-english {
+    font-size: 13px;
+    color: var(--text-light);
+    line-height: 1.5;
+  }
+
+  .example-card .ex-roman {
+    font-size: 12px;
+    color: var(--gold);
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  /* Related items */
+  .related-section h4 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .related-section h4 i { color: var(--crimson); font-size: 13px; }
+
+  .related-scroll {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .related-scroll::-webkit-scrollbar { display: none; }
+
+  .related-chip {
+    flex-shrink: 0;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .related-chip:active { transform: scale(0.95); background: var(--cream-dark); }
+  .related-chip .rc-en { font-size: 13px; font-weight: 700; }
+  .related-chip .rc-np { font-size: 12px; color: var(--crimson); margin-top: 2px; }
+
+  .fav-btn-result {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: white;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+
+  .fav-btn-result:active { transform: scale(0.98); }
+  .fav-btn-result.favorited { background: var(--crimson); color: white; border-color: var(--crimson); }
+  .fav-btn-result.favorited i { color: var(--gold-light); }
+
+  /* Category Browse View */
+  .cat-browse-view { padding: 20px; }
+
+  .cat-browse-back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-light);
+    cursor: pointer;
+    margin-bottom: 16px;
+    background: none;
+    border: none;
+    font-family: inherit;
+  }
+
+  .cat-browse-title {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .cat-browse-subtitle {
+    font-size: 14px;
+    color: var(--text-light);
+    margin-bottom: 20px;
+  }
+
+  .cat-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cat-item-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .cat-item-row:active { transform: scale(0.98); background: var(--cream); }
+
+  .cat-item-row .cir-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .cat-item-row .cir-info { flex: 1; }
+  .cat-item-row .cir-info h5 { font-size: 14px; font-weight: 700; }
+  .cat-item-row .cir-info p { font-size: 13px; color: var(--crimson); margin-top: 1px; }
+  .cat-item-row .cir-arrow { color: var(--text-light); }
+
+  /* Favorites View */
+  .fav-view { padding: 20px; }
+
+  .fav-view .view-title {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-light);
+  }
+
+  .empty-state i { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+  .empty-state h4 { font-size: 16px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+  .empty-state p { font-size: 13px; }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 16px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    z-index: 100;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 0;
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: inherit;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .nav-item i { font-size: 20px; color: var(--text-light); transition: all 0.2s; }
+  .nav-item span { font-size: 11px; font-weight: 600; color: var(--text-light); transition: all 0.2s; }
+
+  .nav-item.active i { color: var(--crimson); }
+  .nav-item.active span { color: var(--crimson); }
+
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    width: 24px;
+    height: 3px;
+    background: var(--crimson);
+    border-radius: 0 0 3px 3px;
+  }
+
+  /* Scan center button */
+  .nav-scan {
+    position: relative;
+    margin-top: -20px;
+  }
+
+  .nav-scan .scan-circle {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--crimson), var(--crimson-dark));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 22px;
+    box-shadow: 0 4px 16px rgba(220,20,60,0.4);
+    border: 3px solid var(--cream);
+    transition: all 0.2s;
+  }
+
+  .nav-scan:active .scan-circle { transform: scale(0.92); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--dark);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s;
+    white-space: nowrap;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Scanning animation */
+  .scanning-pulse {
+    animation: pulse 1s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  /* Modal overlay for captured image analysis */
+  .analyzing-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,10,10,0.85);
+    backdrop-filter: blur(12px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .analyzing-overlay.show { display: flex; }
+
+  .analyzing-spinner {
+    width: 64px; height: 64px;
+    border: 4px solid rgba(255,248,240,0.15);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .analyzing-overlay p {
+    color: var(--cream);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .analyzing-overlay .analyzing-item {
+    color: var(--gold-light);
+    font-size: 20px;
+    font-weight: 700;
+    animation: fadeInOut 1.5s ease infinite;
+  }
+
+  @keyframes fadeInOut {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* Text input modal */
+  .text-input-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,10,10,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .text-input-modal.show { display: flex; }
+
+  .text-input-sheet {
+    width: 100%;
+    max-width: 430px;
+    background: var(--cream);
+    border-radius: 24px 24px 0 0;
+    padding: 24px 20px;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .text-input-sheet .sheet-handle {
+    width: 40px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .text-input-sheet h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .text-input-sheet textarea {
+    width: 100%;
+    height: 100px;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 15px;
+    font-family: inherit;
+    resize: none;
+    outline: none;
+    background: white;
+    transition: border-color 0.2s;
+  }
+
+  .text-input-sheet textarea:focus { border-color: var(--crimson); }
+
+  .text-input-sheet .sheet-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .text-input-sheet .sheet-btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+
+  .sheet-btn:active { transform: scale(0.97); }
+
+  .sheet-btn.cancel { background: var(--cream-dark); color: var(--text); }
+  .sheet-btn.search { background: var(--crimson); color: white; }
+
+  /* Scrollbar */
+  .main-content::-webkit-scrollbar { width: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-logo">
+      <div class="icon-wrap"><i class="fas fa-language"></i></div>
+      <h1><span>सिकाइ</span>Learn</h1>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" id="historyBtn" aria-label="History"><i class="fas fa-clock-rotate-left"></i></button>
+      <button class="header-btn" id="favBtn" aria-label="Favorites"><i class="fas fa-heart"></i></button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Home View -->
+    <div class="view active" id="homeView">
+      <div class="scan-hero">
+        <h2>Scan. Learn. <span style="color:var(--crimson)">Speak.</span></h2>
+        <p class="nepali">क्यामेराबाट स्क्यान गर्नुहोस् र नेपालीमा सिक्नुहोस्</p>
+      </div>
+
+      <div class="camera-area" id="cameraArea">
+        <video id="cameraVideo" autoplay playsinline muted style="display:none;"></video>
+        <div class="camera-placeholder" id="cameraPlaceholder">
+          <i class="fas fa-camera"></i>
+          <p>Tap to start camera</p>
+        </div>
+        <div class="scan-overlay" id="scanOverlay" style="display:none;">
+          <div class="scan-frame">
+            <div class="scan-corner tl"></div>
+            <div class="scan-corner tr"></div>
+            <div class="scan-corner bl"></div>
+            <div class="scan-corner br"></div>
+            <div class="scan-line"></div>
+          </div>
+          <div class="scan-label"><i class="fas fa-crosshairs"></i>&nbsp; Object in frame</div>
+        </div>
+        <div class="camera-controls" id="cameraControls" style="display:none;">
+          <button class="cam-btn" id="flipCamBtn" aria-label="Flip camera"><i class="fas fa-rotate"></i></button>
+          <button class="capture-btn" id="captureBtn" aria-label="Capture"></button>
+          <button class="cam-btn" id="textSearchBtn" aria-label="Text search"><i class="fas fa-keyboard"></i></button>
+        </div>
+      </div>
+
+      <div class="quick-actions" id="quickActions">
+        <div class="quick-chip" data-cat="food"><i class="fas fa-utensils"></i> Food</div>
+        <div class="quick-chip" data-cat="fruits"><i class="fas fa-apple-whole"></i> Fruits</div>
+        <div class="quick-chip" data-cat="animals"><i class="fas fa-paw"></i> Animals</div>
+        <div class="quick-chip" data-cat="household"><i class="fas fa-house"></i> Household</div>
+        <div class="quick-chip" data-cat="clothing"><i class="fas fa-shirt"></i> Clothing</div>
+        <div class="quick-chip" data-cat="transport"><i class="fas fa-bus"></i> Transport</div>
+        <div class="quick-chip" data-cat="body"><i class="fas fa-hand"></i> Body</div>
+        <div class="quick-chip" data-cat="nature"><i class="fas fa-leaf"></i> Nature</div>
+      </div>
+
+      <div class="search-wrap">
+        <div class="search-bar">
+          <i class="fas fa-magnifying-glass"></i>
+          <input type="text" id="searchInput" placeholder="Search in English or Nepali..." aria-label="Search items">
+        </div>
+      </div>
+
+      <div class="section-title">
+        <h3>Categories</h3>
+        <a href="#" id="seeAllCat">See All</a>
+      </div>
+
+      <div class="categories-grid" id="categoriesGrid"></div>
+
+      <div class="section-title">
+        <h3>Recently Scanned</h3>
+      </div>
+
+      <div class="recent-list" id="recentList"></div>
+    </div>
+
+    <!-- Result View -->
+    <div class="view" id="resultView">
+      <div class="result-view" id="resultContent"></div>
+    </div>
+
+    <!-- Category Browse View -->
+    <div class="view" id="catBrowseView">
+      <div class="cat-browse-view" id="catBrowseContent"></div>
+    </div>
+
+    <!-- Favorites View -->
+    <div class="view" id="favView">
+      <div class="fav-view" id="favContent"></div>
+    </div>
+
+    <!-- History View -->
+    <div class="view" id="historyView">
+      <div class="fav-view" id="historyContent"></div>
+    </div>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-view="homeView" aria-label="Home">
+      <i class="fas fa-house"></i>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" data-view="catBrowseView" aria-label="Categories">
+      <i class="fas fa-grid-2"></i>
+      <span>Categories</span>
+    </button>
+    <button class="nav-item nav-scan" data-view="homeView" aria-label="Scan" id="navScanBtn">
+      <div class="scan-circle"><i class="fas fa-camera"></i></div>
+    </button>
+    <button class="nav-item" data-view="favView" aria-label="Favorites">
+      <i class="fas fa-heart"></i>
+      <span>Saved</span>
+    </button>
+    <button class="nav-item" data-view="historyView" aria-label="History">
+      <i class="fas fa-clock-rotate-left"></i>
+      <span>History</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Analyzing Overlay -->
+<div class="analyzing-overlay" id="analyzingOverlay">
+  <div class="analyzing-spinner"></div>
+  <p class="nepali">पहिचान गर्दै...</p>
+  <p class="analyzing-item" id="analyzingItem"></p>
+</div>
+
+<!-- Text Input Modal -->
+<div class="text-input-modal" id="textModal">
+  <div class="text-input-sheet">
+    <div class="sheet-handle"></div>
+    <h3>Type to Search</h3>
+    <textarea id="textSearchInput" placeholder="Enter word in English or Nepali...&#10;e.g. Apple, खुकुरी, Water"></textarea>
+    <div class="sheet-actions">
+      <button class="sheet-btn cancel" id="textCancelBtn">Cancel</button>
+      <button class="sheet-btn search" id="textSearchGoBtn"><i class="fas fa-magnifying-glass"></i>&nbsp; Search</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== DATA ==========
+const CATEGORIES = [
+  { id: 'food', name: 'Food & Drinks', nepali: 'खाना तथा पेय', icon: 'fa-utensils', color: '#E85D3A', bg: 'rgba(232,93,58,0.1)' },
+  { id: 'fruits', name: 'Fruits', nepali: 'फलफूल', icon: 'fa-apple-whole', color: '#2E7D32', bg: 'rgba(46,125,50,0.1)' },
+  { id: 'animals', name: 'Animals', nepali: 'जनावर', icon: 'fa-paw', color: '#8D6E63', bg: 'rgba(141,110,99,0.1)' },
+  { id: 'household', name: 'Household', nepali: 'घरायसी', icon: 'fa-house', color: '#5C6BC0', bg: 'rgba(92,107,192,0.1)' },
+  { id: 'clothing', name: 'Clothing', nepali: 'पहिरन', icon: 'fa-shirt', color: '#AB47BC', bg: 'rgba(171,71,188,0.1)' },
+  { id: 'transport', name: 'Transport', nepali: 'यातायात', icon: 'fa-bus', color: '#26A69A', bg: 'rgba(38,166,154,0.1)' },
+  { id: 'body', name: 'Body Parts', nepali: 'शरीरका अंग', icon: 'fa-hand', color: '#EF5350', bg: 'rgba(239,83,80,0.1)' },
+  { id: 'nature', name: 'Nature', nepali: 'प्रकृति', icon: 'fa-leaf', color: '#66BB6A', bg: 'rgba(102,187,106,0.1)' },
+  { id: 'vegetables', name: 'Vegetables', nepali: 'तरकारी', icon: 'fa-carrot', color: '#FF8F00', bg: 'rgba(255,143,0,0.1)' },
+  { id: 'tools', name: 'Tools', nepali: 'औजारहरू', icon: 'fa-wrench', color: '#78909C', bg: 'rgba(120,144,156,0.1)' },
+];
+
+const ITEMS = [
+  // Food & Drinks
+  { id:1, en:'Rice', np:'चामल', roman:'Chamal', cat:'food', icon:'🍚',
+    examples:[
+      { np:'म दुई प्लेट <highlight>चामल</highlight> खान्छु।', en:'I eat two plates of rice.', roman:'Ma duwai plate chamal khanchhu.' },
+      { np:'<highlight>चामल</highlight> नेपालको मुख्य खाना हो।', en:'Rice is the main food of Nepal.', roman:'Chamal Nepal ko mukhya khana ho.' }
+    ]},
+  { id:2, en:'Bread', np:'रोटी', roman:'Roti', cat:'food', icon:'🍞',
+    examples:[
+      { np:'बिहानमा <highlight>रोटी</highlight> खाने गर्छु।', en:'I eat bread in the morning.', roman:'Bihana ma roti khane garchhu.' },
+      { np:'यो <highlight>रोटी</highlight> निकै स्वादिलो छ।', en:'This bread is very tasty.', roman:'Yo roti nikai swadilo chha.' }
+    ]},
+  { id:3, en:'Tea', np:'चिया', roman:'Chiya', cat:'food', icon:'🍵',
+    examples:[
+      { np:'नेपालमा <highlight>चिया</highlight> धेरै लोकप्रिय छ।', en:'Tea is very popular in Nepal.', roman:'Nepal ma chiya dherai lokpriya chha.' },
+      { np:'मलाई एक कप <highlight>चिया</highlight> दिनुहोस्।', en:'Please give me a cup of tea.', roman:'Malaai ek cup chiya dinuhos.' }
+    ]},
+  { id:4, en:'Momo', np:'मोमो', roman:'Momo', cat:'food', icon:'🥟',
+    examples:[
+      { np:'<highlight>मोमो</highlight> नेपालको सबैभन्दा लोकप्रिय खाना हो।', en:'Momo is the most popular food in Nepal.', roman:'Momo Nepal ko sabai bhanda lokpriya khana ho.' },
+      { np:'आज हामी <highlight>मोमो</highlight> खान जान्छौं।', en:'Today we are going to eat momo.', roman:'Aaj haami momo khana jaanchhoum.' }
+    ]},
+  { id:5, en:'Water', np:'पानी', roman:'Paani', cat:'food', icon:'💧',
+    examples:[
+      { np:'मलाई <highlight>पानी</highlight> चाहिन्छ।', en:'I need water.', roman:'Malaai paani chahinchha.' },
+      { np:'यो <highlight>पानी</highlight> निकै चिसो छ।', en:'This water is very cold.', roman:'Yo paani nikai chiso chha.' }
+    ]},
+  { id:6, en:'Milk', np:'दूध', roman:'Dudh', cat:'food', icon:'🥛',
+    examples:[
+      { np:'बिहान <highlight>दूध</highlight> पिउनुहोस्।', en:'Drink milk in the morning.', roman:'Bihana dudh piunuhos.' },
+      { np:'<highlight>दूध</highlight>मा प्रोटिन हुन्छ।', en:'Milk has protein.', roman:'Dudh ma protein hunchha.' }
+    ]},
+  { id:7, en:'Dal', np:'दाल', roman:'Daal', cat:'food', icon:'🥘',
+    examples:[
+      { np:'भात र <highlight>दाल</highlight> नेपाली खाना हो।', en:'Rice and dal is Nepali food.', roman:'Bhaat ra daal Nepali khana ho.' },
+      { np:'<highlight>दाल</highlight> मसलेर बनाइन्छ।', en:'Dal is made by grinding lentils.', roman:'Daal masalera banaainchha.' }
+    ]},
+  { id:8, en:'Curry', np:'तरकारी', roman:'Tarkaari', cat:'food', icon:'🍛',
+    examples:[
+      { np:'आजको <highlight>तरकारी</highlight> राम्रो छ।', en:'Today\'s curry is good.', roman:'Aaj ko tarkaari ramro chha.' },
+      { np:'विभिन्न प्रकारका <highlight>तरकारी</highlight> उपलब्ध छन्।', en:'Various types of vegetables are available.', roman:'Vibhinna prakaar ka tarkaari uplabdha chhan.' }
+    ]},
+  { id:9, en:'Salt', np:'नुन', roman:'Nun', cat:'food', icon:'🧂',
+    examples:[
+      { np:'खानामा <highlight>नुन</highlight> हाल्नुहोस्।', en:'Add salt to the food.', roman:'Khaana ma nun haalnuhos.' },
+      { np:'धेरै <highlight>नुन</highlight> स्वास्थ्यको लागि हानिकारक छ।', en:'Too much salt is harmful for health.', roman:'Dherai nun swasthya ko lagi haanikaarak chha.' }
+    ]},
+  { id:10, en:'Sugar', np:'चिनी', roman:'Chini', cat:'food', icon:'🍬',
+    examples:[
+      { np:'<highlight>चिनी</highlight> कम खानुहोस्।', en:'Eat less sugar.', roman:'Chini kam khanuhos.' },
+      { np:'चियामा <highlight>चिनी</highlight> मिसाउनुहोस्।', en:'Mix sugar in the tea.', roman:'Chiya ma chini misaaunuhos.' }
+    ]},
+
+  // Fruits
+  { id:11, en:'Apple', np:'स्याउ', roman:'Syau', cat:'fruits', icon:'🍎',
+    examples:[
+      { np:'<highlight>स्याउ</highlight> स्वास्थ्यको लागि राम्रो छ।', en:'Apple is good for health.', roman:'Syau swasthya ko lagi ramro chha.' },
+      { np:'जुम्लाको <highlight>स्याउ</highlight> निकै प्रसिद्ध छ।', en:'Jumla\'s apple is very famous.', roman:'Jumla ko syau nikai prasiddh chha.' }
+    ]},
+  { id:12, en:'Mango', np:'आँप', roman:'Aam', cat:'fruits', icon:'🥭',
+    examples:[
+      { np:'<highlight>आँप</highlight> मौसुमी फल हो।', en:'Mango is a seasonal fruit.', roman:'Aam mausumi phal ho.' },
+      { np:'मलाई <highlight>आँप</highlight> मन पर्छ।', en:'I like mango.', roman:'Malaai aam man parchha.' }
+    ]},
+  { id:13, en:'Banana', np:'केरा', roman:'Kera', cat:'fruits', icon:'🍌',
+    examples:[
+      { np:'<highlight>केरा</highlight> सस्तो फल हो।', en:'Banana is a cheap fruit.', roman:'Kera sasto phal ho.' },
+      { np:'दुई <highlight>केरा</highlight> दिनुहोस्।', en:'Give me two bananas.', roman:'Dui kera dinuhos.' }
+    ]},
+  { id:14, en:'Orange', np:'सुन्तला', roman:'Suntala', cat:'fruits', icon:'🍊',
+    examples:[
+      { np:'<highlight>सुन्तला</highlight>मा भिटामिन सी हुन्छ।', en:'Orange has vitamin C.', roman:'Suntala ma vitamin C hunchha.' },
+      { np:'यो <highlight>सुन्तला</highlight> रसिलो छ।', en:'This orange is juicy.', roman:'Yo suntala rasilo chha.' }
+    ]},
+  { id:15, en:'Guava', np:'अम्बा', roman:'Amba', cat:'fruits', icon:'🍐',
+    examples:[
+      { np:'<highlight>अम्बा</highlight> नेपालमा धेरै पाइन्छ।', en:'Guava is found a lot in Nepal.', roman:'Amba Nepal ma dherai painchha.' },
+      { np:'<highlight>अम्बा</highlight> खाँदा अनुहार रातो हुन्छ।', en:'Eating guava makes the face red.', roman:'Amba khandaa anuhaar rato hunchha.' }
+    ]},
+
+  // Animals
+  { id:16, en:'Dog', np:'कुकुर', roman:'Kukur', cat:'animals', icon:'🐕',
+    examples:[
+      { np:'<highlight>कुकुर</highlight> वफादार जनावर हो।', en:'Dog is a loyal animal.', roman:'Kukur wafadaar janaawar ho.' },
+      { np:'हाम्रो घरमा एउटा <highlight>कुकुर</highlight> छ।', en:'We have a dog at home.', roman:'Haamro ghar ma euta kukur chha.' }
+    ]},
+  { id:17, en:'Cat', np:'बिरालो', roman:'Biraalo', cat:'animals', icon:'🐈',
+    examples:[
+      { np:'<highlight>बिरालो</highlight> दूध मन पराउँछ।', en:'Cat likes milk.', roman:'Biraalo dudh man paraauchha.' },
+      { np:'सानो <highlight>बिरालो</highlight> निकै मिठो देखिन्छ।', en:'The small cat looks very cute.', roman:'Saano biraalo nikai mitho dekhinchha.' }
+    ]},
+  { id:18, en:'Cow', np:'गाई', roman:'Gaai', cat:'animals', icon:'🐄',
+    examples:[
+      { np:'<highlight>गाई</highlight> नेपालको राष्ट्रिय पशु हो।', en:'Cow is the national animal of Nepal.', roman:'Gaai Nepal ko raashtriya pashu ho.' },
+      { np:'<highlight>गाई</highlight>ले दूध दिन्छ।', en:'Cow gives milk.', roman:'Gaai le dudh dinchha.' }
+    ]},
+  { id:19, en:'Buffalo', np:'भैंसी', roman:'Bhainsi', cat:'animals', icon:'🐃',
+    examples:[
+      { np:'<highlight>भैंसी</highlight>ले धेरै दूध दिन्छ।', en:'Buffalo gives a lot of milk.', roman:'Bhainsi le dherai dudh dinchha.' },
+      { np:'तराईमा <highlight>भैंसी</highlight> पाल्ने गरिन्छ।', en:'Buffaloes are raised in the Terai.', roman:'Taraai ma bhainsi palne garchha.' }
+    ]},
+  { id:20, en:'Bird', np:'चरा', roman:'Chara', cat:'animals', icon:'🐦',
+    examples:[
+      { np:'<highlight>चरा</highlight> आकाशमा उड्छ।', en:'The bird flies in the sky.', roman:'Chara aakaash ma uddchha.' },
+      { np:'नेपालमा विभिन्न प्रकारका <highlight>चरा</highlight> पाइन्छन्।', en:'Various types of birds are found in Nepal.', roman:'Nepal ma vibhinna prakaar ka chara paainchan.' }
+    ]},
+  { id:21, en:'Fish', np:'माछा', roman:'Maachha', cat:'animals', icon:'🐟',
+    examples:[
+      { np:'<highlight>माछा</highlight> प्रोटिनले भरिपूर्ण छ।', en:'Fish is full of protein.', roman:'Maachha protein le bharipurna chha.' },
+      { np:'तालमा <highlight>माछा</highlight> पाइन्छ।', en:'Fish is found in the lake.', roman:'Taal ma maachha painchha.' }
+    ]},
+
+  // Household
+  { id:22, en:'Table', np:'मेज', roman:'Mej', cat:'household', icon:'🪑',
+    examples:[
+      { np:'किताब <highlight>मेज</highlight>मा राख्नुहोस्।', en:'Keep the book on the table.', roman:'Kitaab mej ma raakhanuhos.' },
+      { np:'यो <highlight>मेज</highlight> काठको बनेको छ।', en:'This table is made of wood.', roman:'Yo mej kaath ko baneko chha.' }
+    ]},
+  { id:23, en:'Chair', np:'कुर्सी', roman:'Kursi', cat:'household', icon:'🪑',
+    examples:[
+      { np:'<highlight>कुर्सी</highlight>मा बस्नुहोस्।', en:'Please sit on the chair.', roman:'Kursi ma basnuhos.' },
+      { np:'यो <highlight>कुर्सी</highlight> आरामदायक छ।', en:'This chair is comfortable.', roman:'Yo kursi aaraamdaayak chha.' }
+    ]},
+  { id:24, en:'Door', np:'ढोका', roman:'Dhoka', cat:'household', icon:'🚪',
+    examples:[
+      { np:'<highlight>ढोका</highlight> बन्द गर्नुहोस्।', en:'Close the door.', roman:'Dhoka banda garnuhos.' },
+      { np:'<highlight>ढोका</highlight> खोल्नुहोस्।', en:'Open the door.', roman:'Dhoka kholnuhos.' }
+    ]},
+  { id:25, en:'Window', np:'झ्याल', roman:'Jhyaal', cat:'household', icon:'🪟',
+    examples:[
+      { np:'<highlight>झ्याल</highlight>बाट बाहिर हेर्नुहोस्।', en:'Look outside from the window.', roman:'Jhyaal baahir harnuhos.' },
+      { np:'<highlight>झ्याल</highlight> खोलिदिनुहोस्।', en:'Please open the window.', roman:'Jhyaal kholidinuhos.' }
+    ]},
+  { id:26, en:'Bed', np:'पलंग', roman:'Palang', cat:'household', icon:'🛏️',
+    examples:[
+      { np:'<highlight>पलंग</highlight>मा सुत्नुहोस्।', en:'Sleep on the bed.', roman:'Palang ma sutnuhos.' },
+      { np:'यो <highlight>पलंग</highlight> ठूलो छ।', en:'This bed is big.', roman:'Yo palang thulo chha.' }
+    ]},
+  { id:27, en:'Khukuri', np:'खुकुरी', roman:'Khukuri', cat:'household', icon:'🗡️',
+    examples:[
+      { np:'<highlight>खुकुरी</highlight> नेपालको पहिचान हो।', en:'Khukuri is the identity of Nepal.', roman:'Khukuri Nepal ko pahichaan ho.' },
+      { np:'गोर्खाली सिपाहीको <highlight>खुकुरी</highlight> प्रसिद्ध छ।', en:'The Gurkha soldier\'s khukuri is famous.', roman:'Gorkhaali sipaahi ko khukuri prasiddh chha.' }
+    ]},
+
+  // Clothing
+  { id:28, en:'Daura Suruwal', np:'दौरा सुरुवाल', roman:'Daura Suruwal', cat:'clothing', icon:'👔',
+    examples:[
+      { np:'<highlight>दौरा सुरुवाल</highlight> नेपाली पुरुषको परम्परागत पहिरन हो।', en:'Daura Suruwal is the traditional dress of Nepali men.', roman:'Daura Suruwal Nepali purush ko paramparagat pehiran ho.' },
+      { np:'दशैंमा <highlight>दौरा सुरुवाल</highlight> लगाउँछन्।', en:'They wear Daura Suruwal during Dashain.', roman:'Dashain ma daura suruwal lagaauchhan.' }
+    ]},
+  { id:29, en:'Sari', np:'साडी', roman:'Saari', cat:'clothing', icon:'👗',
+    examples:[
+      { np:'<highlight>साडी</highlight> नेपाली महिलाको परम्परागत पहिरन हो।', en:'Sari is the traditional dress of Nepali women.', roman:'Saari Nepali mahila ko paramparagat pehiran ho.' },
+      { np:'लाल <highlight>साडी</highlight> निकै सुन्दर छ।', en:'The red sari is very beautiful.', roman:'Laal saari nikai sundar chha.' }
+    ]},
+  { id:30, en:'Shoes', np:'जुत्ता', roman:'Jutta', cat:'clothing', icon:'👞',
+    examples:[
+      { np:'<highlight>जुत्ता</highlight> लगाएर बाहिर जानुहोस्।', en:'Wear shoes and go outside.', roman:'Jutta lagaaera baahir jaanuhos.' },
+      { np:'मेरो <highlight>जुत्ता</highlight> फुट्यो।', en:'My shoe is torn.', roman:'Mero jutta phutyo.' }
+    ]},
+  { id:31, en:'Hat', np:'टोपी', roman:'Topi', cat:'clothing', icon:'🎩',
+    examples:[
+      { np:'<highlight>टोपी</highlight> नेपाली संस्कृतिको प्रतीक हो।', en:'Topi is a symbol of Nepali culture.', roman:'Topi Nepali sanskriti ko pratik ho.' },
+      { np:'दशैंमा <highlight>टोपी</highlight> लगाउनुपर्छ।', en:'One should wear a topi during Dashain.', roman:'Dashain ma topi lagaunuparchha.' }
+    ]},
+
+  // Transport
+  { id:32, en:'Bus', np:'बस', roman:'Bas', cat:'transport', icon:'🚌',
+    examples:[
+      { np:'<highlight>बस</highlight> कति बजे आउँछ?', en:'What time does the bus come?', roman:'Bas kati baje aauchha?' },
+      { np:'काठमाडौंबाट पोखरा <highlight>बस</highlight> चढेर जान्छु।', en:'I go to Pokhara by bus from Kathmandu.', roman:'Kathmandu baata Pokhara bas chhadera jaanchhu.' }
+    ]},
+  { id:33, en:'Motorcycle', np:'मोटरसाइकल', roman:'Motorcycle', cat:'transport', icon:'🏍️',
+    examples:[
+      { np:'<highlight>मोटरसाइकल</highlight> चलाउँदा सावधान हुनुहोस्।', en:'Be careful when riding a motorcycle.', roman:'Motorcycle chalaaudaa saawdhaan hunuhos.' },
+      { np:'उसको <highlight>मोटरसाइकल</highlight> नयाँ छ।', en:'His motorcycle is new.', roman:'Usko motorcycle naya chha.' }
+    ]},
+  { id:34, en:'Bicycle', np:'साइकल', roman:'Cycle', cat:'transport', icon:'🚲',
+    examples:[
+      { np:'<highlight>साइकल</highlight> चलाउनु स्वास्थ्यको लागि राम्रो छ।', en:'Riding a bicycle is good for health.', roman:'Cycle chalaunu swasthya ko lagi ramro chha.' },
+      { np:'बालकले <highlight>साइकल</highlight> सिकिरहेको छ।', en:'The child is learning to ride a bicycle.', roman:'Baale le cycle sikiraheko chha.' }
+    ]},
+  { id:35, en:'Airplane', np:'हवाईजहाज', roman:'Hawaaijahaz', cat:'transport', icon:'✈️',
+    examples:[
+      { np:'<highlight>हवाईजहाज</highlight> आकाशमा उड्छ।', en:'The airplane flies in the sky.', roman:'Hawaaijahaz aakaash ma uddchha.' },
+      { np:'त्रिभुवन विमानस्थलबाट <highlight>हवाईजहाज</highlight> उड्छ।', en:'The airplane takes off from Tribhuvan Airport.', roman:'Tribhuvan bimaansthal baaata hawaaijahaz uddchha.' }
+    ]},
+  { id:36, en:'Taxi', np:'ट्याक्सी', roman:'Taxi', cat:'transport', icon:'🚕',
+    examples:[
+      { np:'<highlight>ट्याक्सी</highlight> बोलाउनुहोस्।', en:'Call a taxi.', roman:'Taxi bolaanuhos.' },
+      { np:'<highlight>ट्याक्सी</highlight>मा कति लाग्छ?', en:'How much does the taxi cost?', roman:'Taxi ma kati laagchha?' }
+    ]},
+
+  // Body Parts
+  { id:37, en:'Head', np:'टाउको', roman:'Taauko', cat:'body', icon:'👤',
+    examples:[
+      { np:'मेरो <highlight>टाउको</highlight> दुख्छ।', en:'My head hurts.', roman:'Mero taauko dukhchha.' },
+      { np:'<highlight>टाउको</highlight> निहुराउनुहोस्।', en:'Bow your head.', roman:'Taauko nihuraanuhos.' }
+    ]},
+  { id:38, en:'Hand', np:'हात', roman:'Haat', cat:'body', icon:'✋',
+    examples:[
+      { np:'<highlight>हात</highlight> धोइदिनुहोस्।', en:'Wash your hands.', roman:'Haat dhoidinuhos.' },
+      { np:'उसको <highlight>हात</highlight> ठूलो छ।', en:'His hand is big.', roman:'Usko haat thulo chha.' }
+    ]},
+  { id:39, en:'Eye', np:'आँखा', roman:'Aankhaa', cat:'body', icon:'👁️',
+    examples:[
+      { np:'<highlight>आँखा</highlight> खोल्नुहोस्।', en:'Open your eyes.', roman:'Aankhaa kholnuhos.' },
+      { np:'उसको <highlight>आँखा</highlight> कालो छ।', en:'Her eyes are black.', roman:'Usko aankhaa kaalo chha.' }
+    ]},
+  { id:40, en:'Nose', np:'नाक', roman:'Naak', cat:'body', icon:'👃',
+    examples:[
+      { np:'<highlight>नाक</highlight>बाट सास फेर्नुहोस्।', en:'Breathe through your nose.', roman:'Naak baaata saas phernuhos.' },
+      { np:'उसको <highlight>नाक</highlight> उच्चो छ।', en:'His nose is high.', roman:'Usko naak uchcho chha.' }
+    ]},
+  { id:41, en:'Mouth', np:'मुख', roman:'Mukh', cat:'body', icon:'👄',
+    examples:[
+      { np:'<highlight>मुख</highlight> खोल्नुहोस्।', en:'Open your mouth.', roman:'Mukh kholnuhos.' },
+      { np:'<highlight>मुख</highlight> धोएर आउनुहोस्।', en:'Come after washing your mouth.', roman:'Mukh dhoera aahunuhos.' }
+    ]},
+  { id:42, en:'Heart', np:'मुटु', roman:'Mutu', cat:'body', icon:'❤️',
+    examples:[
+      { np:'<highlight>मुटु</highlight> धड्किरहेको छ।', en:'The heart is beating.', roman:'Mutu dhadkiraaheko chha.' },
+      { np:'<highlight>मुटु</highlight>ले रगत पम्प गर्छ।', en:'The heart pumps blood.', roman:'Mutu le ragat pump garchha.' }
+    ]},
+
+  // Nature
+  { id:43, en:'Mountain', np:'हिमाल', roman:'Himaal', cat:'nature', icon:'🏔️',
+    examples:[
+      { np:'नेपालमा ठूला ठूला <highlight>हिमाल</highlight> छन्।', en:'Nepal has big mountains.', roman:'Nepal ma thula thula himaal chhan.' },
+      { np:'सगरमाथा विश्वको सबैभन्दा अग्लो <highlight>हिमाल</highlight> हो।', en:'Sagarmatha is the highest mountain in the world.', roman:'Sagarmatha bishwa ko sabai bhanda aglo himaal ho.' }
+    ]},
+  { id:44, en:'River', np:'नदी', roman:'Nadi', cat:'nature', icon:'🏞️',
+    examples:[
+      { np:'<highlight>नदी</highlight> सफा छैन।', en:'The river is not clean.', roman:'Nadi safa chaina.' },
+      { np:'बागमती <highlight>नदी</highlight> काठमाडौंबाट बग्छ।', en:'Bagmati river flows from Kathmandu.', roman:'Bagmati nadi Kathmandu baata bagchha.' }
+    ]},
+  { id:45, en:'Tree', np:'रुख', roman:'Rukh', cat:'nature', icon:'🌳',
+    examples:[
+      { np:'यो <highlight>रुख</highlight> धेरै पुरानो छ।', en:'This tree is very old.', roman:'Yo rukh dherai puraano chha.' },
+      { np:'<highlight>रुख</highlight> लगाऔं, वातावरण बचाऔं।', en:'Plant trees, save the environment.', roman:'Rukh lagaaum, bataawaran bachaaum.' }
+    ]},
+  { id:46, en:'Flower', np:'फूल', roman:'Phool', cat:'nature', icon:'🌸',
+    examples:[
+      { np:'बागैंचामा सुन्दर <highlight>फूल</highlight> फूलेका छन्।', en:'Beautiful flowers have bloomed in the garden.', roman:'Baaigainchaa ma sundar phool phulekaa chhan.' },
+      { np:'लाल <highlight>फूल</highlight> मेरो मनपर्छ।', en:'I like red flowers.', roman:'Laal phool mero manparchha.' }
+    ]},
+  { id:47, en:'Sun', np:'सूर्य', roman:'Surya', cat:'nature', icon:'☀️',
+    examples:[
+      { np:'<highlight>सूर्य</highlight> पूर्वबाट उदाउँछ।', en:'The sun rises from the east.', roman:'Surya purv baaata udaauchha.' },
+      { np:'<highlight>सूर्य</highlight>को प्रकाश तातो छ।', en:'The sunlight is warm.', roman:'Surya ko prakash taato chha.' }
+    ]},
+  { id:48, en:'Moon', np:'चन्द्रमा', roman:'Chandrama', cat:'nature', icon:'🌙',
+    examples:[
+      { np:'<highlight>चन्द्रमा</highlight> आकाशमा देखिन्छ।', en:'The moon is seen in the sky.', roman:'Chandrama aakaash ma dekhinchha.' },
+      { np:'आज <highlight>चन्द्रमा</highlight> निकै चम्किलो छ।', en:'The moon is very bright today.', roman:'Aaj chandrama nikai chamkilo chha.' }
+    ]},
+  { id:49, en:'Rain', np:'पानी', roman:'Paani (barsaa)', cat:'nature', icon:'🌧️',
+    examples:[
+      { np:'<highlight>पानी</highlight> परिरहेको छ।', en:'It is raining.', roman:'Paani pariraheko chha.' },
+      { np:'<highlight>पानी</highlight>ले धानी राम्रो हुन्छ।', en:'Rain makes the paddy good.', roman:'Paani le dhaani ramro hunchha.' }
+    ]},
+  { id:50, en:'Stone', np:'ढुङ्गा', roman:'Dhungaa', cat:'nature', icon:'🪨',
+    examples:[
+      { np:'यो <highlight>ढुङ्गा</highlight> धेरै भारी छ।', en:'This stone is very heavy.', roman:'Yo dhungaa dherai bhaari chha.' },
+      { np:'<highlight>ढुङ्गा</highlight>ले घर बनाइन्छ।', en:'Houses are built with stones.', roman:'Dhungaa le ghar banaainchha.' }
+    ]},
+
+  // Vegetables
+  { id:51, en:'Potato', np:'आलु', roman:'Aalu', cat:'vegetables', icon:'🥔',
+    examples:[
+      { np:'<highlight>आलु</highlight> नेपालमा धेरै खाइन्छ।', en:'Potato is eaten a lot in Nepal.', roman:'Aalu Nepal ma dherai khaainchha.' },
+      { np:'<highlight>आलु</highlight> तरकारीमा पकाउनुहोस्।', en:'Cook potato in the curry.', roman:'Aalu tarkaari ma pakaanuhos.' }
+    ]},
+  { id:52, en:'Tomato', np:'गोलभेडा', roman:'Golbheda', cat:'vegetables', icon:'🍅',
+    examples:[
+      { np:'<highlight>गोलभेडा</highlight> रातो हुन्छ।', en:'Tomato is red.', roman:'Golbheda rato hunchha.' },
+      { np:'<highlight>गोलभेडा</highlight>को अचार बनाउँछु।', en:'I make tomato pickle.', roman:'Golbheda ko achaar banaauchhu.' }
+    ]},
+  { id:53, en:'Chili', np:'खुर्सानी', roman:'Khursaani', cat:'vegetables', icon:'🌶️',
+    examples:[
+      { np:'<highlight>खुर्सानी</highlight> निकै पीरो छ।', en:'The chili is very spicy.', roman:'Khursaani nikai piro chha.' },
+      { np:'<highlight>खुर्सानी</highlight> नखाने मान्छे कम छन्।', en:'Few people don\'t eat chili.', roman:'Khursaani nakhane manche kam chhan.' }
+    ]},
+  { id:54, en:'Onion', np:'प्याज', roman:'Pyaj', cat:'vegetables', icon:'🧅',
+    examples:[
+      { np:'<highlight>प्याज</highlight> काट्दा आँखा लाग्छ।', en:'Eyes hurt when cutting onion.', roman:'Pyaj kaatdaa aankhaa laagchha.' },
+      { np:'<highlight>प्याज</highlight> तरकारीमा राख्नुहोस्।', en:'Put onion in the curry.', roman:'Pyaj tarkaari ma raakhanuhos.' }
+    ]},
+  { id:55, en:'Garlic', np:'लसुन', roman:'Lasun', cat:'vegetables', icon:'🧄',
+    examples:[
+      { np:'<highlight>लसुन</highlight> स्वास्थ्यको लागि राम्रो मानिन्छ।', en:'Garlic is considered good for health.', roman:'Lasun swasthya ko lagi ramro maninchha.' },
+      { np:'<highlight>लसुन</highlight>को अचार बनाउँछन्।', en:'They make garlic pickle.', roman:'Lasun ko achaar banaanchhan.' }
+    ]},
+
+  // Tools
+  { id:56, en:'Knife', np:'छुरी', roman:'Chhuri', cat:'tools', icon:'🔪',
+    examples:[
+      { np:'<highlight>छुरी</highlight>ले तरकारी काट्नुहोस्।', en:'Cut vegetables with a knife.', roman:'Chhuri le tarkaari kaatnuhos.' },
+      { np:'यो <highlight>छुरी</highlight> धारिलो छ।', en:'This knife is sharp.', roman:'Yo chhuri dhaarilo chha.' }
+    ]},
+  { id:57, en:'Hammer', np:'हातो', roman:'Haato', cat:'tools', icon:'🔨',
+    examples:[
+      { np:'<highlight>हातो</highlight>ले किला ठोक्नुहोस्।', en:'Hit the nail with a hammer.', roman:'Haato le kila thoknuhos.' },
+      { np:'<highlight>हातो</highlight> भारी औजार हो।', en:'A hammer is a heavy tool.', roman:'Haato bhaari aaujaar ho.' }
+    ]},
+  { id:58, en:'Phone', np:'मोबाइल', roman:'Mobile', cat:'tools', icon:'📱',
+    examples:[
+      { np:'<highlight>मोबाइल</highlight>मा कल गर्नुहोस्।', en:'Make a call on the mobile.', roman:'Mobile ma call garnuhos.' },
+      { np:'आजकाल सबैले <highlight>मोबाइल</highlight> प्रयोग गर्छन्।', en:'Nowadays everyone uses mobile.', roman:'Aajkal sabaile mobile prayog garchhan.' }
+    ]},
+  { id:59, en:'Book', np:'किताब', roman:'Kitaab', cat:'tools', icon:'📖',
+    examples:[
+      { np:'<highlight>किताब</highlight> पढ्नुहोस्।', en:'Read the book.', roman:'Kitaab padhnuhos.' },
+      { np:'यो <highlight>किताब</highlight> नेपालीमा छ।', en:'This book is in Nepali.', roman:'Yo kitaab Nepali ma chha.' }
+    ]},
+  { id:60, en:'Pen', np:'कलम', roman:'Kalam', cat:'tools', icon:'🖊️',
+    examples:[
+      { np:'<highlight>कलम</highlight> दिनुहोस्।', en:'Give me a pen.', roman:'Kalam dinuhos.' },
+      { np:'<highlight>कलम</highlight>ले लेख्नुहोस्।', en:'Write with a pen.', roman:'Kalam le lekhnuhos.' }
+    ]},
+  { id:61, en:'Clock', np:'घडी', roman:'Ghadi', cat:'tools', icon:'⏰',
+    examples:[
+      { np:'<highlight>घडी</highlight>मा कति बजेको छ?', en:'What time is it on the clock?', roman:'Ghadi ma kati bajeko chha?' },
+      { np:'यो <highlight>घडी</highlight> सही चलिरहेको छ।', en:'This clock is running correctly.', roman:'Yo ghadi sahi chaliraheko chha.' }
+    ]},
+  { id:62, en:'Mirror', np:'आईना', roman:'Aaina', cat:'tools', icon:'🪞',
+    examples:[
+      { np:'<highlight>आईना</highlight>मा हेर्नुहोस्।', en:'Look in the mirror.', roman:'Aaina ma harnuhos.' },
+      { np:'<highlight>आईना</highlight> भाँचियो।', en:'The mirror broke.', roman:'Aaina bhaanchiyo.' }
+    ]},
+  { id:63, en:'Key', np:'चाबी', roman:'Chaabi', cat:'tools', icon:'🔑',
+    examples:[
+      { np:'<highlight>चाबी</highlight> कहाँ छ?', en:'Where is the key?', roman:'Chaabi kahaan chha?' },
+      { np:'<highlight>चाबी</highlight>ले ढोका खोल्छ।', en:'The key opens the door.', roman:'Chaabi le dhoka kholchha.' }
+    ]},
+];
+
+// ========== STATE ==========
+let state = {
+  favorites: JSON.parse(localStorage.getItem('sikai_favs') || '[]'),
+  history: JSON.parse(localStorage.getItem('sikai_hist') || '[]'),
+  currentView: 'homeView',
+  cameraActive: false,
+  currentCategory: null,
+  stream: null,
+  facingMode: 'environment',
+};
+
+// ========== HELPERS ==========
+function getCat(id) { return CATEGORIES.find(c => c.id === id); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function saveState() {
+  localStorage.setItem('sikai_favs', JSON.stringify(state.favorites));
+  localStorage.setItem('sikai_hist', JSON.stringify(state.history));
+}
+
+function toggleFav(id) {
+  const idx = state.favorites.indexOf(id);
+  if (idx > -1) {
+    state.favorites.splice(idx, 1);
+    showToast('Removed from saved');
+  } else {
+    state.favorites.push(id);
+    showToast('Saved to favorites');
+  }
+  saveState();
+}
+
+function addToHistory(id) {
+  state.history = state.history.filter(h => h !== id);
+  state.history.unshift(id);
+  if (state.history.length > 20) state.history = state.history.slice(0, 20);
+  saveState();
+}
+
+// ========== VIEWS ==========
+function switchView(viewId) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(viewId).classList.add('active');
+  state.currentView = viewId;
+
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.view === viewId);
+  });
+
+  document.querySelector('.main-content').scrollTop = 0;
+}
+
+// ========== HOME VIEW ==========
+function renderCategories() {
+  const grid = document.getElementById('categoriesGrid');
+  grid.innerHTML = CATEGORIES.slice(0, 6).map(cat => `
+    <div class="cat-card" data-cat="${cat.id}" style="--cat-color:${cat.color}">
+      <div class="cat-icon" style="background:${cat.bg};color:${cat.color};">
+        <i class="fas ${cat.icon}"></i>
+      </div>
+      <h4>${cat.name}</h4>
+      <p class="nepali">${cat.nepali}</p>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('.cat-card').forEach(card => {
+    card.addEventListener('click', () => openCategory(card.dataset.cat));
+  });
+}
+
+function renderRecent() {
+  const list = document.getElementById('recentList');
+  const recentItems = state.history.slice(0, 5).map(id => ITEMS.find(i => i.id === id)).filter(Boolean);
+
+  if (recentItems.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state" style="padding:30px;">
+        <i class="fas fa-camera-retro"></i>
+        <h4>No scans yet</h4>
+        <p class="nepali">क्यामेराबाट स्क्यान गर्नुहोस् वा खोज्नुहोस्</p>
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = recentItems.map(item => {
+    const cat = getCat(item.cat);
+    return `
+      <div class="recent-item" data-id="${item.id}">
+        <div class="item-thumb" style="background:${cat ? cat.bg : '#f0f0f0'}; font-size:24px;">
+          ${item.icon}
+        </div>
+        <div class="item-info">
+          <h5>${item.en}</h5>
+          <p class="nepali-name nepali">${item.np} — ${item.roman}</p>
+        </div>
+        <i class="fas fa-chevron-right item-arrow"></i>
+      </div>
+    `;
+  }).join('');
+
+  list.querySelectorAll('.recent-item').forEach(el => {
+    el.addEventListener('click', () => openResult(parseInt(el.dataset.id)));
+  });
+}
+
+// ========== RESULT VIEW ==========
+function openResult(id) {
+  const item = ITEMS.find(i => i.id === id);
+  if (!item) return;
+
+  addToHistory(id);
+
+  const cat = getCat(item.cat);
+  const isFav = state.favorites.includes(id);
+
+  // Find related items
+  const related = ITEMS.filter(i => i.cat === item.cat && i.id !== item.id).slice(0, 5);
+
+  const content = document.getElementById('resultContent');
+  content.innerHTML = `
+    <button class="result-back" id="resultBackBtn">
+      <i class="fas fa-arrow-left"></i> Back
+    </button>
+
+    <div class="result-card">
+      <div class="result-card-header">
+        <div class="result-item-icon" style="background:${cat ? cat.bg : '#f0f0f0'};">
+          <span style="font-size:36px;">${item.icon}</span>
+        </div>
+        <div class="result-en-name">${item.en}</div>
+        <div class="result-np-name nepali">${item.np}</div>
+        <div class="result-roman">${item.roman}</div>
+        ${cat ? `<span class="result-category-badge" style="background:${cat.bg};color:${cat.color};">
+          <i class="fas ${cat.icon}"></i> ${cat.nepali}
+        </span>` : ''}
+      </div>
+
+      <div class="result-card-body">
+        <div class="pronunciation-box">
+          <button class="play-btn" id="playNpBtn" aria-label="Play Nepali pronunciation">
+            <i class="fas fa-volume-high"></i>
+          </button>
+          <div class="pron-text">
+            <small>Listen to pronunciation</small>
+            <span class="nepali">${item.np}</span>
+          </div>
+          <button class="play-btn" id="playEnBtn" aria-label="Play English pronunciation" style="background:linear-gradient(135deg,var(--nepali-blue),#1a237e);">
+            <i class="fas fa-volume-high"></i>
+          </button>
+        </div>
+
+        <div class="examples-section">
+          <h4><i class="fas fa-quote-left"></i> Example Sentences</h4>
+          ${item.examples.map(ex => `
+            <div class="example-card">
+              <div class="ex-nepali nepali">${ex.np}</div>
+              <div class="ex-roman">${ex.roman}</div>
+              <div class="ex-english">${ex.en}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+
+    ${related.length > 0 ? `
+    <div class="related-section">
+      <h4><i class="fas fa-link"></i> Related Words</h4>
+      <div class="related-scroll">
+        ${related.map(r => `
+          <div class="related-chip" data-id="${r.id}">
+            <div class="rc-en">${r.icon} ${r.en}</div>
+            <div class="rc-np nepali">${r.np}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    ` : ''}
+
+    <button class="fav-btn-result ${isFav ? 'favorited' : ''}" id="favResultBtn" data-id="${item.id}">
+      <i class="fas fa-heart"></i>
+      ${isFav ? 'Saved to Favorites' : 'Save to Favorites'}
+    </button>
+  `;
+
+  // Events
+  document.getElementById('resultBackBtn').addEventListener('click', () => switchView('homeView'));
+  document.getElementById('favResultBtn').addEventListener('click', function() {
+    toggleFav(item.id);
+    this.classList.toggle('favorited');
+    this.innerHTML = this.classList.contains('favorited')
+      ? '<i class="fas fa-heart"></i> Saved to Favorites'
+      : '<i class="fas fa-heart"></i> Save to Favorites';
+  });
+
+  document.getElementById('playNpBtn').addEventListener('click', () => speak(item.np, 'ne-NP'));
+  document.getElementById('playEnBtn').addEventListener('click', () => speak(item.en, 'en-US'));
+
+  content.querySelectorAll('.related-chip').forEach(chip => {
+    chip.addEventListener('click', () => openResult(parseInt(chip.dataset.id)));
+  });
+
+  switchView('resultView');
+}
+
+function speak(text, lang) {
+  if (!('speechSynthesis' in window)) {
+    showToast('Speech not supported');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  u.rate = lang.includes('ne') ? 0.85 : 1;
+  window.speechSynthesis.speak(u);
+}
+
+// ========== CATEGORY BROWSE ==========
+function openCategory(catId) {
+  state.currentCategory = catId;
+  const cat = getCat(catId);
+  const items = ITEMS.filter(i => i.cat === catId);
+
+  const content = document.getElementById('catBrowseContent');
+  content.innerHTML = `
+    <button class="cat-browse-back" id="catBackBtn">
+      <i class="fas fa-arrow-left"></i> Back
+    </button>
+    <h2 class="cat-browse-title">${cat.name}</h2>
+    <p class="cat-browse-subtitle nepali">${cat.nepali} — ${items.length} items</p>
+    <div class="cat-items-list">
+      ${items.map(item => `
+        <div class="cat-item-row" data-id="${item.id}">
+          <div class="cir-icon" style="background:${cat.bg}; font-size:24px;">
+            ${item.icon}
+          </div>
+          <div class="cir-info">
+            <h5>${item.en}</h5>
+            <p class="nepali">${item.np} — ${item.roman}</p>
+          </div>
+          <i class="fas fa-chevron-right cir-arrow"></i>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  document.getElementById('catBackBtn').addEventListener('click', () => switchView('homeView'));
+  content.querySelectorAll('.cat-item-row').forEach(row => {
+    row.addEventListener('click', () => openResult(parseInt(row.dataset.id)));
+  });
+
+  switchView('catBrowseView');
+}
+
+function renderAllCategories() {
+  const content = document.getElementById('catBrowseContent');
+  content.innerHTML = `
+    <h2 class="cat-browse-title">All Categories</h2>
+    <p class="cat-browse-subtitle nepali">सबै श्रेणीहरू</p>
+    <div class="cat-items-list">
+      ${CATEGORIES.map(cat => {
+        const count = ITEMS.filter(i => i.cat === cat.id).length;
+        return `
+          <div class="cat-item-row" data-cat="${cat.id}">
+            <div class="cir-icon" style="background:${cat.bg}; color:${cat.color};">
+              <i class="fas ${cat.icon}"></i>
+            </div>
+            <div class="cir-info">
+              <h5>${cat.name}</h5>
+              <p class="nepali">${cat.nepali} — ${count} items</p>
+            </div>
+            <i class="fas fa-chevron-right cir-arrow"></i>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  content.querySelectorAll('.cat-item-row').forEach(row => {
+    row.addEventListener('click', () => {
+      if (row.dataset.cat) openCategory(row.dataset.cat);
+    });
+  });
+}
+
+// ========== FAVORITES VIEW ==========
+function renderFavorites() {
+  const content = document.getElementById('favContent');
+  const favItems = state.favorites.map(id => ITEMS.find(i => i.id === id)).filter(Boolean);
+
+  if (favItems.length === 0) {
+    content.innerHTML = `
+      <h2 class="view-title">Saved Items</h2>
+      <div class="empty-state">
+        <i class="fas fa-heart"></i>
+        <h4>No saved items yet</h4>
+        <p class="nepali">अझै कुनै वस्तु बचाइएको छैन</p>
+      </div>
+    `;
+    return;
+  }
+
+  content.innerHTML = `
+    <h2 class="view-title">Saved Items (${favItems.length})</h2>
+    <div class="cat-items-list">
+      ${favItems.map(item => {
+        const cat = getCat(item.cat);
+        return `
+          <div class="cat-item-row" data-id="${item.id}">
+            <div class="cir-icon" style="background:${cat ? cat.bg : '#f0f0f0'}; font-size:24px;">
+              ${item.icon}
+            </div>
+            <div class="cir-info">
+              <h5>${item.en}</h5>
+              <p class="nepali">${item.np} — ${item.roman}</p>
+            </div>
+            <i class="fas fa-chevron-right cir-arrow"></i>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  content.querySelectorAll('.cat-item-row').forEach(row => {
+    row.addEventListener('click', () => openResult(parseInt(row.dataset.id)));
+  });
+}
+
+// ========== HISTORY VIEW ==========
+function renderHistory() {
+  const content = document.getElementById('historyContent');
+  const histItems = state.history.map(id => ITEMS.find(i => i.id === id)).filter(Boolean);
+
+  if (histItems.length === 0) {
+    content.innerHTML = `
+      <h2 class="view-title">Scan History</h2>
+      <div class="empty-state">
+        <i class="fas fa-clock-rotate-left"></i>
+        <h4>No history yet</h4>
+        <p class="nepali">अझै कुनै स्क्यान भएको छैन</p>
+      </div>
+    `;
+    return;
+  }
+
+  content.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <h2 class="view-title" style="margin-bottom:0;">History (${histItems.length})</h2>
+      <button id="clearHistBtn" style="font-size:13px;color:var(--crimson);font-weight:600;background:none;border:none;cursor:pointer;font-family:inherit;">Clear All</button>
+    </div>
+    <div class="cat-items-list">
+      ${histItems.map(item => {
+        const cat = getCat(item.cat);
+        return `
+          <div class="cat-item-row" data-id="${item.id}">
+            <div class="cir-icon" style="background:${cat ? cat.bg : '#f0f0f0'}; font-size:24px;">
+              ${item.icon}
+            </div>
+            <div class="cir-info">
+              <h5>${item.en}</h5>
+              <p class="nepali">${item.np} — ${item.roman}</p>
+            </div>
+            <i class="fas fa-chevron-right cir-arrow"></i>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  document.getElementById('clearHistBtn').addEventListener('click', () => {
+    state.history = [];
+    saveState();
+    renderHistory();
+    renderRecent();
+    showToast('History cleared');
+  });
+
+  content.querySelectorAll('.cat-item-row').forEach(row => {
+    row.addEventListener('click', () => openResult(parseInt(row.dataset.id)));
+  });
+}
+
+// ========== CAMERA ==========
+async function startCamera() {
+  try {
+    if (state.stream) {
+      state.stream.getTracks().forEach(t => t.stop());
+    }
+    state.stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: state.facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+    const video = document.getElementById('cameraVideo');
+    video.srcObject = state.stream;
+    video.style.display = 'block';
+    document.getElementById('cameraPlaceholder').style.display = 'none';
+    document.getElementById('scanOverlay').style.display = 'block';
+    document.getElementById('cameraControls').style.display = 'flex';
+    state.cameraActive = true;
+  } catch(e) {
+    console.error('Camera error:', e);
+    showToast('Camera not available - use text search');
+    document.getElementById('cameraPlaceholder').innerHTML = `
+      <i class="fas fa-exclamation-triangle"></i>
+      <p>Camera not available</p>
+      <p style="font-size:12px;">Use text search instead</p>
+    `;
+  }
+}
+
+function stopCamera() {
+  if (state.stream) {
+    state.stream.getTracks().forEach(t => t.stop());
+    state.stream = null;
+  }
+  state.cameraActive = false;
+}
+
+function simulateScan() {
+  const overlay = document.getElementById('analyzingOverlay');
+  const itemDisplay = document.getElementById('analyzingItem');
+
+  // Pick a random item
+  const randomItem = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+
+  // Show analyzing animation
+  overlay.classList.add('show');
+
+  // Cycle through some items for effect
+  let count = 0;
+  const items = ITEMS.sort(() => Math.random() - 0.5).slice(0, 4);
+  const interval = setInterval(() => {
+    itemDisplay.textContent = items[count % items.length].en;
+    count++;
+  }, 300);
+
+  setTimeout(() => {
+    clearInterval(interval);
+    itemDisplay.textContent = randomItem.en;
+    setTimeout(() => {
+      overlay.classList.remove('show');
+      openResult(randomItem.id);
+    }, 400);
+  }, 1500);
+}
+
+// ========== SEARCH ==========
+function searchItems(query) {
+  if (!query.trim()) return [];
+  const q = query.toLowerCase().trim();
+  return ITEMS.filter(item =>
+    item.en.toLowerCase().includes(q) ||
+    item.np.includes(q) ||
+    item.roman.toLowerCase().includes(q) ||
+    item.cat.includes(q)
+  );
+}
+
+// ========== INIT ==========
+function init() {
+  renderCategories();
+  renderRecent();
+
+  // Bottom nav
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const viewId = btn.dataset.view;
+      if (viewId === 'homeView') {
+        switchView('homeView');
+        if (btn.classList.contains('nav-scan') && !state.cameraActive) {
+          startCamera();
+        }
+      } else if (viewId === 'catBrowseView') {
+        renderAllCategories();
+        switchView('catBrowseView');
+      } else if (viewId === 'favView') {
+        renderFavorites();
+        switchView('favView');
+      } else if (viewId === 'historyView') {
+        renderHistory();
+        switchView('historyView');
+      }
+    });
+  });
+
+  // Camera area click to start
+  document.getElementById('cameraArea').addEventListener('click', (e) => {
+    if (!state.cameraActive && !e.target.closest('.camera-controls')) {
+      startCamera();
+    }
+  });
+
+  // Capture button
+  document.getElementById('captureBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (state.cameraActive) simulateScan();
+  });
+
+  // Flip camera
+  document.getElementById('flipCamBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+    if (state.cameraActive) startCamera();
+  });
+
+  // Text search from camera controls
+  document.getElementById('textSearchBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.getElementById('textModal').classList.add('show');
+  });
+
+  // Text modal
+  document.getElementById('textCancelBtn').addEventListener('click', () => {
+    document.getElementById('textModal').classList.remove('show');
+  });
+
+  document.getElementById('textModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) {
+      document.getElementById('textModal').classList.remove('show');
+    }
+  });
+
+  document.getElementById('textSearchGoBtn').addEventListener('click', () => {
+    const query = document.getElementById('textSearchInput').value.trim();
+    if (!query) { showToast('Please enter a word'); return; }
+    const results = searchItems(query);
+    document.getElementById('textModal').classList.remove('show');
+    document.getElementById('textSearchInput').value = '';
+
+    if (results.length > 0) {
+      openResult(results[0].id);
+    } else {
+      showToast('No match found — try another word');
+    }
+  });
+
+  // Quick action chips
+  document.querySelectorAll('.quick-chip').forEach(chip => {
+    chip.addEventListener('click', () => openCategory(chip.dataset.cat));
+  });
+
+  // Header buttons
+  document.getElementById('favBtn').addEventListener('click', () => {
+    renderFavorites();
+    switchView('favView');
+    document.getElementById('favBtn').classList.add('active');
+    setTimeout(() => document.getElementById('favBtn').classList.remove('active'), 300);
+  });
+
+  document.getElementById('historyBtn').addEventListener('click', () => {
+    renderHistory();
+    switchView('historyView');
+    document.getElementById('historyBtn').classList.add('active');
+    setTimeout(() => document.getElementById('historyBtn').classList.remove('active'), 300);
+  });
+
+  // See all categories
+  document.getElementById('seeAllCat').addEventListener('click', (e) => {
+    e.preventDefault();
+    renderAllCategories();
+    switchView('catBrowseView');
+  });
+
+  // Search bar
+  let searchTimeout;
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+      const query = e.target.value;
+      if (!query.trim()) {
+        renderRecent();
+        return;
+      }
+      const results = searchItems(query);
+      const list = document.getElementById('recentList');
+
+      if (results.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state" style="padding:30px;">
+            <i class="fas fa-search"></i>
+            <h4>No results found</h4>
+            <p class="nepali">कुनै परिणाम भेटिएन</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = results.slice(0, 8).map(item => {
+        const cat = getCat(item.cat);
+        return `
+          <div class="recent-item" data-id="${item.id}">
+            <div class="item-thumb" style="background:${cat ? cat.bg : '#f0f0f0'}; font-size:24px;">
+              ${item.icon}
+            </div>
+            <div class="item-info">
+              <h5>${item.en}</h5>
+              <p class="nepali-name nepali">${item.np} — ${item.roman}</p>
+            </div>
+            <i class="fas fa-chevron-right item-arrow"></i>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.recent-item').forEach(el => {
+        el.addEventListener('click', () => openResult(parseInt(el.dataset.id)));
+      });
+    }, 250);
+  });
+
+  // Enter key in search
+  document.getElementById('searchInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const query = e.target.value.trim();
+      if (!query) return;
+      const results = searchItems(query);
+      if (results.length > 0) openResult(results[0].id);
+      else showToast('No match found');
+    }
+  });
+
+  // Handle visibility change to stop camera when leaving
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopCamera();
+  });
+}
+
+init();
+</script>
+</body>
+</html>
